@@ -1,0 +1,471 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="LUXE BITES — Premium gourmet food shop. Experience world-class burgers, artisan pizza, handmade pasta and divine desserts. Order now for delivery or dine-in." />
+  <meta name="keywords" content="gourmet food, premium restaurant, luxury dining, burger, pizza, pasta, desserts" />
+  <meta property="og:title" content="LUXE BITES — Premium Gourmet Food Shop" />
+  <meta property="og:description" content="World-class culinary experiences delivered to your door." />
+  <title>SAMSUU CAFE — Premium Gourmet Food Shop</title>
+  <link rel="stylesheet" href="{% static 'landing/css/style.css' %}" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-container">
+
+      <a href="{% url 'landing:index' %}" class="nav-logo">
+        <div class="logo-icon">🍽️</div>
+        <div class="logo-text">
+          <span class="logo-name">SAMSUU CAFE</span>
+          <span class="logo-tagline">Premium Cuisine</span>
+        </div>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="{% url 'landing:menu' %}">Menu</a></li>
+        <li><a href="#review">Reviews</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div style="display:flex;align-items:center;gap:.75rem;">
+        {% if user.is_authenticated %}
+          <span style="font-size:.82rem;color:var(--text-secondary);">👤 {{ user.username }}</span>
+          <a href="{% url 'logout' %}" style="font-size:.82rem;font-weight:600;color:var(--text-secondary);text-decoration:none;padding:.4rem .9rem;border:1px solid var(--border-glass);border-radius:50px;transition:var(--transition);">Logout</a>
+          <a href="{% url 'landing:cart' %}" class="btn-nav-order" style="display:flex;align-items:center;gap:.4rem;text-decoration:none;">🛒 Cart</a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-nav-login">Login</a>
+          <a href="{% url 'landing:register' %}" class="btn-nav-order" style="text-decoration:none;">Register</a>
+        {% endif %}
+      </div>
+
+      <div class="hamburger" id="hamburger">
+        <span></span><span></span><span></span>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero-bg"></div>
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+
+    <div class="hero-container">
+      <!-- Left Content -->
+      <div class="hero-content">
+        <div class="hero-badge">⭐ Rated #1 Premium Food Experience</div>
+
+        <h1 class="hero-title">
+          <span class="line-1">Indulge in</span>
+          <span class="line-2">Culinary Luxury</span>
+        </h1>
+
+        <p class="hero-description">
+          Crafted with passion by world-class chefs, every dish is a masterpiece.
+          Experience premium dining that redefines what food can be.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#menu" class="btn-cta" id="order-now-btn">
+            Order Now
+            <span class="arrow">→</span>
+          </a>
+          <a href="{% url 'landing:menu' %}" class="btn-secondary">
+            <div class="play-icon">▶</div>
+            <span>Explore Menu</span>
+          </a>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat">
+            <span class="stat-number counter" data-target="12000" data-suffix="+">12K+</span>
+            <span class="stat-label">Happy Guests</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-number counter" data-target="4.9" data-suffix="★">4.9★</span>
+            <span class="stat-label">Avg Rating</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat">
+            <span class="stat-number counter" data-target="80" data-suffix="+">80+</span>
+            <span class="stat-label">Signature Dishes</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Visual -->
+      <div class="hero-visual">
+        <div class="hero-img-wrapper">
+          <img src="{% static 'landing/images/hero_burger.png' %}" alt="Gourmet Truffle Smash Burger" loading="eager" />
+          <div class="dish-overlay"></div>
+        </div>
+
+        <!-- Floating Rating Card -->
+        <div class="floating-card card-rating">
+          <div style="margin-bottom:4px;">
+            <div class="stars">★★★★★</div>
+          </div>
+          <div>
+            <div class="card-text-main">Truffle Smash Burger</div>
+            <div class="card-text-sub">Most ordered this week</div>
+          </div>
+        </div>
+
+        <!-- Floating Order Card -->
+        <div class="floating-card card-order">
+          <div class="card-inner">
+            <div class="card-dot"></div>
+            <div>
+              <div class="card-text-main">Order in 25 min</div>
+              <div class="card-text-sub">Free delivery today</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CATEGORIES ===== -->
+  <section class="categories" id="categories">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">Browse By Type</span>
+        <h2 class="section-title">Our <span>Food Categories</span></h2>
+        <p class="section-desc">Discover a world of flavors — pick your craving and dive in</p>
+      </div>
+
+      <div class="categories-grid">
+        {% for category in categories %}
+        <div class="category-card reveal" style="--card-color: {{ category.color }};" data-delay="{{ forloop.counter0|floatformat:0 }}00">
+          <span class="category-emoji">{{ category.icon }}</span>
+          <div class="category-name">{{ category.name }}</div>
+          <div class="category-count">{{ category.count }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FEATURED DISHES ===== -->
+  <section class="featured" id="menu">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">Handpicked for You</span>
+        <h2 class="section-title">Featured <span>Signature Dishes</span></h2>
+        <p class="section-desc">Every dish is crafted to perfection by our Michelin-trained chefs</p>
+      </div>
+
+      <div class="dishes-grid">
+        {% for dish in featured_dishes %}
+        <div class="dish-card reveal" data-delay="{{ forloop.counter0|floatformat:0 }}00">
+          <div class="dish-img-wrapper">
+            <img src="{% static dish.image %}" alt="{{ dish.name }}" loading="lazy" />
+            <div class="dish-overlay"></div>
+            <span class="dish-tag" style="background: {{ dish.tag_color }};">{{ dish.tag }}</span>
+            <div class="dish-rating">
+              <span class="star">★</span>
+              <span>{{ dish.rating }}</span>
+            </div>
+          </div>
+          <div class="dish-info">
+            <h3 class="dish-name">{{ dish.name }}</h3>
+            <p class="dish-desc">{{ dish.description }}</p>
+            <div class="dish-footer">
+              <span class="dish-price">{{ dish.price }}</span>
+              <button class="btn-add" title="Add to cart" aria-label="Add {{ dish.name }} to cart">+</button>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section id="contact" style="padding: 100px 0 80px;">
+    <div class="container">
+
+      <!-- Section header -->
+      <div class="section-header reveal" style="margin-bottom: 3.5rem;">
+        <span class="section-label">📍 Find Us</span>
+        <h2 class="section-title">Get in <span>Touch</span></h2>
+        <p class="section-desc">We'd love to hear from you. Reach out for reservations, feedback, or just to say hello.</p>
+      </div>
+
+      <!-- Two-column grid -->
+      <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: flex-start;" class="contact-grid">
+
+        <!-- LEFT: Info cards -->
+        <div style="display:flex; flex-direction:column; gap: 1.25rem;" class="reveal">
+
+          <!-- Address -->
+          <div style="background:var(--bg-glass); border:1px solid var(--border-glass); border-radius:20px; padding:1.5rem; display:flex; gap:1rem; align-items:flex-start; transition:var(--transition);" class="contact-info-card">
+            <div style="font-size:1.8rem; flex-shrink:0; width:52px; height:52px; background:linear-gradient(135deg,var(--accent-orange),var(--accent-red)); border-radius:14px; display:flex; align-items:center; justify-content:center; box-shadow:var(--glow-orange);">📍</div>
+            <div>
+              <div style="font-weight:700; color:var(--text-primary); font-size:.95rem; margin-bottom:.3rem;">Our Location</div>
+              <div style="color:var(--text-secondary); font-size:.88rem; line-height:1.6;">
+                SAMSUU CAFE, thirunagar,<br/>
+                ponmalaipatti, trichy — 620 004<br/>
+                Tamil Nadu, India
+              </div>
+            </div>
+          </div>
+
+          <!-- Phone -->
+          <div style="background:var(--bg-glass); border:1px solid var(--border-glass); border-radius:20px; padding:1.5rem; display:flex; gap:1rem; align-items:flex-start; transition:var(--transition);" class="contact-info-card">
+            <div style="font-size:1.8rem; flex-shrink:0; width:52px; height:52px; background:linear-gradient(135deg,#61AFEF,#4090CF); border-radius:14px; display:flex; align-items:center; justify-content:center;">📞</div>
+            <div>
+              <div style="font-weight:700; color:var(--text-primary); font-size:.95rem; margin-bottom:.3rem;">Call Us</div>
+              <a href="tel:+917904090165" style="color:var(--text-secondary); font-size:.88rem; text-decoration:none; transition:var(--transition);" onmouseover="this.style.color='var(--accent-orange)'" onmouseout="this.style.color='var(--text-secondary)'">+91 79040 90165</a><br/>
+              <span style="font-size:.78rem; color:var(--text-muted);">Mon – Sun, 10 AM – 10 PM</span>
+            </div>
+          </div>
+
+          <!-- WhatsApp -->
+          <a href="https://wa.me/917904090165?text=Hi%20SAMSUU%20CAFE!%20I'd%20like%20to%20make%20a%20reservation." target="_blank" rel="noopener"
+             style="background:linear-gradient(135deg,rgba(37,211,102,0.12),rgba(18,140,126,0.08)); border:1px solid rgba(37,211,102,0.25); border-radius:20px; padding:1.5rem; display:flex; gap:1rem; align-items:flex-start; text-decoration:none; transition:var(--transition);"
+             onmouseover="this.style.borderColor='rgba(37,211,102,0.5)'; this.style.background='linear-gradient(135deg,rgba(37,211,102,0.18),rgba(18,140,126,0.12))';"
+             onmouseout="this.style.borderColor='rgba(37,211,102,0.25)'; this.style.background='linear-gradient(135deg,rgba(37,211,102,0.12),rgba(18,140,126,0.08))';">
+            <div style="font-size:1.8rem; flex-shrink:0; width:52px; height:52px; background:linear-gradient(135deg,#25D366,#128C7E); border-radius:14px; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 20px rgba(37,211,102,0.3);">💬</div>
+            <div>
+              <div style="font-weight:700; color:#4ade80; font-size:.95rem; margin-bottom:.3rem;">Chat on WhatsApp</div>
+              <div style="color:var(--text-secondary); font-size:.88rem; line-height:1.5;">Tap to open WhatsApp and start a conversation with us instantly.</div>
+            </div>
+          </a>
+
+          <!-- Email -->
+          <div style="background:var(--bg-glass); border:1px solid var(--border-glass); border-radius:20px; padding:1.5rem; display:flex; gap:1rem; align-items:flex-start;" class="contact-info-card">
+            <div style="font-size:1.8rem; flex-shrink:0; width:52px; height:52px; background:linear-gradient(135deg,var(--accent-gold),#C77D0A); border-radius:14px; display:flex; align-items:center; justify-content:center;">✉️</div>
+            <div>
+              <div style="font-weight:700; color:var(--text-primary); font-size:.95rem; margin-bottom:.3rem;">Email Us</div>
+              <a href="mailto:hello@samsuucafe.com" style="color:var(--text-secondary); font-size:.88rem; text-decoration:none; transition:var(--transition);" onmouseover="this.style.color='var(--accent-gold)'" onmouseout="this.style.color='var(--text-secondary)'">hello@samsuucafe.com</a><br/>
+              <span style="font-size:.78rem; color:var(--text-muted);">We reply within 2 hours</span>
+            </div>
+          </div>
+
+          <!-- Opening hours -->
+          <div style="background:var(--bg-glass); border:1px solid var(--border-glass); border-radius:20px; padding:1.5rem;">
+            <div style="font-weight:700; color:var(--text-primary); font-size:.95rem; margin-bottom:1rem;">🕐 Opening Hours</div>
+            <div style="display:flex; flex-direction:column; gap:.5rem; font-size:.85rem;">
+              <div style="display:flex; justify-content:space-between; color:var(--text-secondary);"><span>Monday – Friday</span><span style="color:var(--accent-gold); font-weight:600;">10 AM – 10 PM</span></div>
+              <div style="height:1px; background:var(--border-glass);"></div>
+              <div style="display:flex; justify-content:space-between; color:var(--text-secondary);"><span>Saturday – Sunday</span><span style="color:var(--accent-gold); font-weight:600;">9 AM – 11 PM</span></div>
+              <div style="height:1px; background:var(--border-glass);"></div>
+              <div style="display:flex; justify-content:space-between; color:var(--text-secondary);"><span>Public Holidays</span><span style="color:var(--accent-orange); font-weight:600;">11 AM – 9 PM</span></div>
+            </div>
+          </div>
+
+        </div><!-- /left -->
+
+        <!-- RIGHT: Contact form -->
+        <div class="reveal">
+          <div style="background:var(--bg-card, #1A1A26); border:1px solid var(--border-glass); border-radius:24px; padding:2.5rem; box-shadow:0 20px 60px rgba(0,0,0,0.4);">
+            <h3 style="font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; color:var(--text-primary); margin-bottom:.4rem;">Send a Message</h3>
+            <p style="font-size:.88rem; color:var(--text-secondary); margin-bottom:1.75rem;">Fill in the form and we'll get back to you within hours.</p>
+
+            {% if contact_sent %}
+            <div style="background:rgba(74,222,128,0.1); border:1px solid rgba(74,222,128,0.3); border-radius:12px; padding:1rem 1.25rem; color:#4ade80; font-size:.9rem; margin-bottom:1.5rem;">
+              ✅ Message sent! We'll be in touch shortly.
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'landing:contact' %}" style="display:flex; flex-direction:column; gap:1.2rem;">
+              {% csrf_token %}
+              <input type="hidden" name="form_type" value="contact"/>
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                <div style="display:flex; flex-direction:column; gap:.4rem;">
+                  <label style="font-size:.8rem; font-weight:600; color:var(--text-secondary);">Your Name <span style="color:var(--accent-orange);">*</span></label>
+                  <input type="text" name="contact_name" placeholder="Arjun Mehta" required
+                         style="background:rgba(255,255,255,0.04); border:1.5px solid var(--border-glass); border-radius:10px; padding:.7rem 1rem; font-size:.9rem; color:var(--text-primary); font-family:'Outfit',sans-serif; outline:none; transition:var(--transition);"
+                         onfocus="this.style.borderColor='var(--accent-orange)'; this.style.boxShadow='0 0 0 3px rgba(255,107,53,0.12)'"
+                         onblur="this.style.borderColor='var(--border-glass)'; this.style.boxShadow=''"/>
+                </div>
+                <div style="display:flex; flex-direction:column; gap:.4rem;">
+                  <label style="font-size:.8rem; font-weight:600; color:var(--text-secondary);">Phone / Email <span style="color:var(--accent-orange);">*</span></label>
+                  <input type="text" name="contact_contact" placeholder="+91 or email" required
+                         style="background:rgba(255,255,255,0.04); border:1.5px solid var(--border-glass); border-radius:10px; padding:.7rem 1rem; font-size:.9rem; color:var(--text-primary); font-family:'Outfit',sans-serif; outline:none; transition:var(--transition);"
+                         onfocus="this.style.borderColor='var(--accent-orange)'; this.style.boxShadow='0 0 0 3px rgba(255,107,53,0.12)'"
+                         onblur="this.style.borderColor='var(--border-glass)'; this.style.boxShadow=''"/>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:.4rem;">
+                <label style="font-size:.8rem; font-weight:600; color:var(--text-secondary);">Subject</label>
+                <div style="position:relative;">
+                  <select name="contact_subject"
+                          style="width:100%; appearance:none; background:rgba(255,255,255,0.04); border:1.5px solid var(--border-glass); border-radius:10px; padding:.7rem 2.5rem .7rem 1rem; font-size:.9rem; color:var(--text-primary); font-family:'Outfit',sans-serif; outline:none; cursor:pointer;">
+                    <option value="reservation">🍽️ Reservation Request</option>
+                    <option value="order">📦 Order Enquiry</option>
+                    <option value="feedback">💬 Feedback</option>
+                    <option value="catering">🎉 Catering / Events</option>
+                    <option value="other">📝 Other</option>
+                  </select>
+                  <span style="position:absolute; right:.9rem; top:50%; transform:translateY(-50%); color:var(--text-muted); pointer-events:none; font-size:.85rem;">▾</span>
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:.4rem;">
+                <label style="font-size:.8rem; font-weight:600; color:var(--text-secondary);">Message <span style="color:var(--accent-orange);">*</span></label>
+                <textarea name="contact_message" rows="5" placeholder="Tell us how we can help you…" required
+                          style="background:rgba(255,255,255,0.04); border:1.5px solid var(--border-glass); border-radius:10px; padding:.75rem 1rem; font-size:.9rem; color:var(--text-primary); font-family:'Outfit',sans-serif; outline:none; resize:vertical; transition:var(--transition);"
+                          onfocus="this.style.borderColor='var(--accent-orange)'; this.style.boxShadow='0 0 0 3px rgba(255,107,53,0.12)'"
+                          onblur="this.style.borderColor='var(--border-glass)'; this.style.boxShadow=''"></textarea>
+              </div>
+
+              <button type="submit"
+                      style="background:linear-gradient(135deg,var(--accent-orange),var(--accent-red)); color:#fff; border:none; border-radius:50px; padding:.9rem 2rem; font-size:.95rem; font-weight:700; cursor:pointer; font-family:'Outfit',sans-serif; box-shadow:0 0 40px rgba(255,107,53,0.25); transition:var(--transition); align-self:flex-start; letter-spacing:.5px;"
+                      onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 40px rgba(255,107,53,0.5)'"
+                      onmouseout="this.style.transform=''; this.style.boxShadow='0 0 40px rgba(255,107,53,0.25)'">
+                Send Message 📨
+              </button>
+            </form>
+
+          </div>
+        </div><!-- /right -->
+
+      </div><!-- /contact-grid -->
+
+    </div>
+  </section>
+
+  <style>
+    @media (max-width: 800px) {
+      .contact-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+
+
+  <!-- ===== REVIEWS ===== -->
+  <section class="reviews" id="review">
+    <div class="container">
+      <div class="section-header reveal">
+        <span class="section-label">Real Stories</span>
+        <h2 class="section-title">What Our <span>Guests Say</span></h2>
+        <p class="section-desc">Thousands of food lovers trust SAMSUU CAFE for an unforgettable dining experience</p>
+      </div>
+
+      <div class="reviews-grid">
+        {% if db_reviews %}
+          {% for rv in db_reviews %}
+          <div class="review-card reveal">
+            <div class="review-stars">
+              {% for i in rv.star_range %}​<span class="star">★</span>{% endfor %}
+              {% for i in rv.empty_star_range %}<span class="star" style="opacity:.3">★</span>{% endfor %}
+            </div>
+            {% if rv.title %}<p class="review-title-tag" style="font-size:.8rem;font-weight:700;color:var(--accent-orange);margin-bottom:.4rem;">{{ rv.title }}</p>{% endif %}
+            <p class="review-text">"{{ rv.text|truncatechars:180 }}"</p>
+            {% if rv.dish %}<p style="font-size:.73rem;color:var(--accent-gold);margin:.5rem 0 .8rem;">🍽️ {{ rv.dish }}</p>{% endif %}
+            <div class="reviewer">
+              <div class="reviewer-avatar" style="background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));">{{ rv.name|slice:":2"|upper }}</div>
+              <div>
+                <div class="reviewer-name">{{ rv.name }}</div>
+                <div class="reviewer-date">{{ rv.created_at|date:"F Y" }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          {% for review in reviews %}
+          <div class="review-card reveal" style="--review-color: {{ review.color }};" data-delay="{{ forloop.counter0|floatformat:0 }}00">
+            <div class="review-stars">
+              {% for i in "12345" %}<span class="star">★</span>{% endfor %}
+            </div>
+            <p class="review-text">"{{ review.text }}"</p>
+            <div class="reviewer">
+              <div class="reviewer-avatar" style="background: linear-gradient(135deg, {{ review.color }}, rgba(0,0,0,0.3));">{{ review.avatar }}</div>
+              <div>
+                <div class="reviewer-name">{{ review.name }}</div>
+                <div class="reviewer-date">{{ review.date }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        {% endif %}
+      </div>
+
+      <!-- Write a review CTA -->
+      <div style="text-align:center;margin-top:3rem;" class="reveal">
+        <p style="font-size:.95rem;color:var(--text-secondary);margin-bottom:1.25rem;">Dined with us recently? We'd love to hear your story.</p>
+        <a href="{% url 'landing:submit_review' %}" class="btn-cta" style="display:inline-flex;text-decoration:none;">
+          ✍️ Write a Review <span class="arrow">→</span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <!-- Brand -->
+        <div class="footer-brand">
+          <span class="logo-name">LUXE BITES</span>
+          <p class="footer-desc">
+            World-class culinary experiences crafted by Michelin-trained chefs,
+            delivered with elegance and passion straight to your table.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-link" aria-label="Instagram">📸</a>
+            <a href="#" class="social-link" aria-label="Twitter">🐦</a>
+            <a href="#" class="social-link" aria-label="Facebook">👤</a>
+            <a href="#" class="social-link" aria-label="YouTube">▶️</a>
+          </div>
+        </div>
+
+        <!-- Menu -->
+        <div>
+          <h4 class="footer-heading">Menu</h4>
+          <ul class="footer-links">
+            <li><a href="#">Burgers & Sandwiches</a></li>
+            <li><a href="#">Artisan Pizzas</a></li>
+            <li><a href="#">Handmade Pasta</a></li>
+            <li><a href="#">Signature Desserts</a></li>
+            <li><a href="#">Seasonal Specials</a></li>
+          </ul>
+        </div>
+
+        <!-- Company -->
+        <div>
+          <h4 class="footer-heading">Company</h4>
+          <ul class="footer-links">
+            <li><a href="#">About Us</a></li>
+            <li><a href="#">Our Story</a></li>
+            <li><a href="#">Career</a></li>
+            <li><a href="#">Press & Media</a></li>
+            <li><a href="#">Sustainability</a></li>
+          </ul>
+        </div>
+
+        <!-- Support -->
+        <div>
+          <h4 class="footer-heading">Support</h4>
+          <ul class="footer-links">
+            <li><a href="#">Track Order</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Reservations</a></li>
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 LUXE BITES. All rights reserved. Built with ❤️ using Django.</span>
+        <span>🍽️ Crafting extraordinary moments, one dish at a time.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{% static 'landing/js/main.js' %}"></script>
+</body>
+</html>

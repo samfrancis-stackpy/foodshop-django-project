@@ -1,0 +1,282 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="Share your dining experience at SAMSUU CAFE — we'd love to hear from you!"/>
+  <title>Write a Review — SAMSUU CAFE</title>
+  <link rel="stylesheet" href="{% static 'landing/css/menu.css' %}"/>
+  <link rel="stylesheet" href="{% static 'landing/css/cart.css' %}"/>
+  <link rel="stylesheet" href="{% static 'landing/css/review.css' %}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="menu-nav scrolled">
+    <div class="nav-inner">
+      <a href="{% url 'landing:index' %}" class="nav-logo">
+        <div class="logo-emoji">🍽️</div>
+        <div class="logo-text">
+          <span class="logo-name">SAMSUU CAFE</span>
+          <span class="logo-sub">Premium Cuisine</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{% url 'landing:index' %}">Home</a></li>
+        <li><a href="{% url 'landing:menu' %}">Menu</a></li>
+        <li><a href="{% url 'landing:submit_review' %}" class="active">Review</a></li>
+      </ul>
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+          <span class="nav-user">👤 {{ user.username }}</span>
+          <a href="{% url 'logout' %}" class="btn-logout">Logout</a>
+          <a href="{% url 'landing:cart' %}" class="btn-cart">🛒 <span class="cart-badge">{{ cart_count }}</span></a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-cart">🔐 Login</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <main class="review-main">
+
+    {% if submitted %}
+    <!-- ===== SUCCESS STATE ===== -->
+    <div class="review-success-wrap">
+      <div class="review-success-card">
+        <div class="success-icon">🎉</div>
+        <h1>Thank You, {{ submitted_name }}!</h1>
+        <p>Your review has been submitted successfully. Our team will review it shortly and publish it on the site.</p>
+        <div class="success-rating">
+          {% for i in submitted_stars %}<span class="star filled">★</span>{% endfor %}
+          {% for i in submitted_empty %}<span class="star empty">☆</span>{% endfor %}
+        </div>
+        {% if submitted_dish %}
+        <div class="success-dish">You reviewed: <strong>{{ submitted_dish }}</strong></div>
+        {% endif %}
+        <div class="success-actions">
+          <a href="{% url 'landing:menu' %}" class="btn-success-primary">Browse Menu →</a>
+          <a href="{% url 'landing:submit_review' %}" class="btn-success-secondary">Write Another</a>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <!-- ===== FORM ===== -->
+    <div class="review-container">
+
+      <!-- Header -->
+      <div class="review-header reveal">
+        <span class="review-eyebrow">⭐ Share Your Experience</span>
+        <h1 class="review-title">Write a <span>Review</span></h1>
+        <p class="review-subtitle">Your feedback helps us serve you better and helps other food lovers discover great dishes.</p>
+      </div>
+
+      <!-- Two-column layout -->
+      <div class="review-layout">
+
+        <!-- LEFT: The Form -->
+        <div class="review-form-card reveal">
+
+          {% if form.errors %}
+          <div class="review-error-banner">
+            ⚠️ Please fix the errors below before submitting.
+          </div>
+          {% endif %}
+
+          <form method="post" novalidate id="reviewForm">
+            {% csrf_token %}
+
+            <!-- Name & Email row -->
+            <div class="form-row-2">
+              <div class="rv-group">
+                <label for="id_name">Your Name <span class="req">*</span></label>
+                <input type="text" name="name" id="id_name"
+                       value="{{ form.name.value|default:'' }}"
+                       placeholder="e.g. Arjun Mehta" required />
+                {% if form.name.errors %}<div class="rv-error">{{ form.name.errors|join:", " }}</div>{% endif %}
+              </div>
+              <div class="rv-group">
+                <label for="id_email">Email <span class="rv-hint">(kept private)</span></label>
+                <input type="email" name="email" id="id_email"
+                       value="{{ form.email.value|default:'' }}"
+                       placeholder="your@email.com" />
+              </div>
+            </div>
+
+            <!-- Dish -->
+            <div class="rv-group">
+              <label for="id_dish">Dish You Tried</label>
+              <div class="rv-select-wrap">
+                <select name="dish" id="id_dish">
+                  {% for val, label in form.fields.dish.choices %}
+                  <option value="{{ val }}" {% if form.dish.value == val %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+                <span class="rv-select-arrow">▾</span>
+              </div>
+            </div>
+
+            <!-- Star Rating -->
+            <div class="rv-group">
+              <label>Your Rating <span class="req">*</span></label>
+              <div class="star-rating-input" id="starRating">
+                {% for val, label in form.fields.rating.choices %}
+                <button type="button" class="star-btn" data-val="{{ val }}" aria-label="{{ label }}">★</button>
+                {% endfor %}
+                <input type="hidden" name="rating" id="ratingValue" value="{{ form.rating.value|default:'5' }}" />
+                <span class="rating-label" id="ratingLabel">5 Stars</span>
+              </div>
+              {% if form.rating.errors %}<div class="rv-error">{{ form.rating.errors|join:", " }}</div>{% endif %}
+            </div>
+
+            <!-- Headline -->
+            <div class="rv-group">
+              <label for="id_title">Review Headline</label>
+              <input type="text" name="title" id="id_title"
+                     value="{{ form.title.value|default:'' }}"
+                     placeholder="e.g. Best truffle burger I've ever had!" />
+            </div>
+
+            <!-- Review Text -->
+            <div class="rv-group">
+              <label for="id_text">Your Review <span class="req">*</span></label>
+              <textarea name="text" id="id_text" rows="5"
+                        placeholder="Tell us about the taste, presentation, service, ambiance… anything that stood out!"
+                        required>{{ form.text.value|default:'' }}</textarea>
+              <div class="char-count"><span id="charCount">0</span> / 800 characters</div>
+              {% if form.text.errors %}<div class="rv-error">{{ form.text.errors|join:", " }}</div>{% endif %}
+            </div>
+
+            <button type="submit" class="btn-submit-review" id="submitBtn">
+              <span class="btn-text">Submit Review ✨</span>
+              <span class="btn-loading" style="display:none;">Submitting…</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- RIGHT: Why Review + Recent approved -->
+        <div class="review-sidebar">
+
+          <!-- Why it matters -->
+          <div class="sidebar-card reveal">
+            <div class="sidebar-icon">💬</div>
+            <h3>Why Your Review Matters</h3>
+            <ul class="sidebar-list">
+              <li>🍽️ Helps fellow food lovers choose confidently</li>
+              <li>⭐ Motivates our chefs to keep exceeding expectations</li>
+              <li>📈 Drives us to continuously improve every dish</li>
+              <li>🎁 Reviewed customers get exclusive loyalty discounts</li>
+            </ul>
+          </div>
+
+          <!-- Stats strip -->
+          <div class="sidebar-stats reveal">
+            <div class="stat-chip">
+              <span class="chip-num">4.9★</span>
+              <span class="chip-label">Avg Rating</span>
+            </div>
+            <div class="stat-chip">
+              <span class="chip-num">12K+</span>
+              <span class="chip-label">Happy Guests</span>
+            </div>
+            <div class="stat-chip">
+              <span class="chip-num">3K+</span>
+              <span class="chip-label">Reviews</span>
+            </div>
+          </div>
+
+          <!-- Recent approved reviews -->
+          {% if recent_reviews %}
+          <div class="sidebar-card reveal">
+            <h3>Recent Reviews</h3>
+            <div class="recent-reviews">
+              {% for rv in recent_reviews %}
+              <div class="recent-rv-item">
+                <div class="recent-rv-avatar">{{ rv.name|slice:":2"|upper }}</div>
+                <div class="recent-rv-body">
+                  <div class="recent-rv-name">{{ rv.name }}</div>
+                  <div class="recent-rv-stars">
+                    {% for i in rv.star_range %}★{% endfor %}{% for i in rv.empty_star_range %}☆{% endfor %}
+                  </div>
+                  {% if rv.title %}<div class="recent-rv-title">{{ rv.title }}</div>{% endif %}
+                  <div class="recent-rv-text">{{ rv.text|truncatechars:100 }}</div>
+                  {% if rv.dish %}<div class="recent-rv-dish">🍽️ {{ rv.dish }}</div>{% endif %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+  </main>
+
+  <footer class="menu-footer">
+    <p>© 2026 <a href="{% url 'landing:index' %}">SAMSUU CAFE</a>. All rights reserved. 🍽️</p>
+  </footer>
+
+  <script>
+    // ── Star rating UI ────────────────────────────
+    const starBtns    = document.querySelectorAll('.star-btn');
+    const ratingInput = document.getElementById('ratingValue');
+    const ratingLabel = document.getElementById('ratingLabel');
+    const labels      = ['', 'Poor', 'Fair', 'Good', 'Great', 'Excellent!'];
+
+    function setStars(val) {
+      starBtns.forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.val) <= val);
+      });
+      if (ratingInput) ratingInput.value = val;
+      if (ratingLabel) ratingLabel.textContent = val + ' — ' + labels[val];
+    }
+
+    // Init from server value
+    const initVal = parseInt(ratingInput?.value || '5');
+    setStars(initVal);
+
+    starBtns.forEach(btn => {
+      btn.addEventListener('click', () => setStars(parseInt(btn.dataset.val)));
+      btn.addEventListener('mouseenter', () => {
+        starBtns.forEach(b => b.classList.toggle('hover', parseInt(b.dataset.val) <= parseInt(btn.dataset.val)));
+      });
+      btn.addEventListener('mouseleave', () => starBtns.forEach(b => b.classList.remove('hover')));
+    });
+
+    // ── Char counter ──────────────────────────────
+    const textarea  = document.getElementById('id_text');
+    const charCount = document.getElementById('charCount');
+    if (textarea) {
+      const update = () => { charCount.textContent = textarea.value.length; };
+      textarea.addEventListener('input', update);
+      update();
+    }
+
+    // ── Submit loading state ──────────────────────
+    const form      = document.getElementById('reviewForm');
+    const submitBtn = document.getElementById('submitBtn');
+    if (form) {
+      form.addEventListener('submit', () => {
+        submitBtn?.querySelector('.btn-text') && (submitBtn.querySelector('.btn-text').style.display = 'none');
+        submitBtn?.querySelector('.btn-loading') && (submitBtn.querySelector('.btn-loading').style.display = '');
+        if (submitBtn) submitBtn.disabled = true;
+      });
+    }
+
+    // ── Scroll reveal ─────────────────────────────
+    new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08 }).observe && document.querySelectorAll('.reveal').forEach(el => {
+      new IntersectionObserver(entries => {
+        entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+      }, { threshold: 0.08 }).observe(el);
+    });
+  </script>
+</body>
+</html>

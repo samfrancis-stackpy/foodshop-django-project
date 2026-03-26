@@ -1,0 +1,324 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="SAMSUU CAFE Full Menu — Browse our premium burgers, artisan pizzas, handmade pasta, sushi, steaks and divine desserts. Order online for delivery." />
+  <title>Menu — SAMSUU CAFE</title>
+  <link rel="stylesheet" href="{% static 'landing/css/menu.css' %}" />
+  <link rel="stylesheet" href="{% static 'landing/css/cart.css' %}" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="menu-nav" id="menuNav">
+    <div class="nav-inner">
+
+      <a href="{% url 'landing:index' %}" class="nav-logo">
+        <div class="logo-emoji">🍽️</div>
+        <div class="logo-text">
+          <span class="logo-name">SAMSUU CAFE</span>
+          <span class="logo-sub">Premium Cuisine</span>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{% url 'landing:index' %}">Home</a></li>
+        <li><a href="{% url 'landing:menu' %}" class="active">Menu</a></li>
+        <li><a href="{% url 'landing:index' %}#reviews">Reviews</a></li>
+        <li><a href="{% url 'landing:index' %}#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+          <span class="nav-user">👤 {{ user.username }}</span>
+          <a href="{% url 'logout' %}" class="btn-logout">Logout</a>
+          <a href="{% url 'landing:cart' %}" class="btn-cart" aria-label="View cart">
+            🛒 <span class="cart-label">Cart</span>
+            <span class="cart-badge" id="cartBadge">{{ cart_count }}</span>
+          </a>
+        {% else %}
+          <a href="{% url 'login' %}" class="btn-cart">🔐 Login to Order</a>
+        {% endif %}
+        <div class="menu-hamb" id="menuHamb" aria-label="Toggle menu">
+          <span></span><span></span><span></span>
+        </div>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- ===== PAGE HERO ===== -->
+  <section class="menu-hero">
+    <div class="menu-hero-bg"></div>
+    <div class="hero-orb hero-orb-1"></div>
+    <div class="hero-orb hero-orb-2"></div>
+    <div class="menu-hero-content">
+      <div class="menu-hero-badge">🍴 Fresh · Artisan · Premium</div>
+      <h1>Our Full <span>Menu</span></h1>
+      <p>Every dish crafted with the finest ingredients by our Michelin-trained chefs. Explore, discover, and order.</p>
+    </div>
+  </section>
+
+  <!-- ===== FILTER BAR ===== -->
+  <div class="filter-bar">
+    <div class="filter-inner">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search dishes…" autocomplete="off" />
+      </div>
+
+      <div class="filter-tabs" id="filterTabs">
+        <button class="filter-tab active" data-filter="all">🍽️ All</button>
+        {% for category in categories %}
+        <button class="filter-tab" data-filter="{{ category.slug }}">
+          {{ category.icon }} {{ category.name }}
+        </button>
+        {% endfor %}
+      </div>
+
+      <select class="sort-select" id="sortSelect" aria-label="Sort dishes">
+        <option value="default">Sort: Featured</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="rating">Top Rated</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <div class="menu-main">
+
+    <!-- Promo strip -->
+    <div class="specials-strip reveal">
+      <div class="specials-text">
+        <div class="specials-eyebrow">🔥 Limited Time</div>
+        <div class="specials-title">First Order Gets <span>20% Off</span></div>
+        <div class="specials-sub">Free delivery on orders above ₹499. Use the code below at checkout.</div>
+      </div>
+      <div class="specials-code">
+        <div class="code-box">
+          <div class="code-label">Promo Code</div>
+          <div class="code-text">LUXE20</div>
+        </div>
+        <button class="btn-claim" onclick="copyCode()">Copy Code 📋</button>
+      </div>
+    </div>
+
+    <!-- CSRF token for AJAX cart -->
+    <form id="csrfForm" style="display:none;">{% csrf_token %}</form>
+
+    <!-- Menu items -->
+    <div id="menuContainer">
+      {% for category in categories %}
+      <div class="menu-category-section reveal" data-category="{{ category.slug }}" id="cat-{{ category.slug }}">
+        <div class="category-divider">
+          <span class="divider-label">{{ category.icon }} {{ category.name }}</span>
+        </div>
+
+        <div class="menu-section-header">
+          <div class="section-title-group">
+            <span class="section-eyebrow">{{ category.count }}</span>
+            <h2 class="section-heading">{{ category.name }} <span>Specials</span></h2>
+          </div>
+        </div>
+
+        <div class="menu-grid">
+          {% for dish in category.dishes %}
+          <div class="menu-card reveal"
+               data-name="{{ dish.name|lower }}"
+               data-category="{{ category.slug }}"
+               data-price="{{ dish.price_raw }}"
+               data-rating="{{ dish.rating }}">
+
+            <div class="card-img-wrap">
+              <img src="{% static dish.image %}" alt="{{ dish.name }}" loading="lazy" />
+              {% if dish.badge %}
+              <span class="card-badge" style="background: {{ dish.badge_color }};">{{ dish.badge }}</span>
+              {% endif %}
+              <div class="card-rating-pill">
+                <span class="star-icon">★</span> {{ dish.rating }}
+              </div>
+              <button class="card-fav-btn" aria-label="Favourite {{ dish.name }}" onclick="toggleFav(this)">🤍</button>
+            </div>
+
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="card-category">{{ category.name }}</span>
+                <span class="card-time">⏱ {{ dish.prep_time }}</span>
+              </div>
+              <div class="card-name">{{ dish.name }}</div>
+              <div class="card-desc">{{ dish.description }}</div>
+              <div class="card-footer">
+                <span class="card-price">
+                  {{ dish.price }}
+                  {% if dish.original_price %}
+                  <span class="price-orig">{{ dish.original_price }}</span>
+                  {% endif %}
+                </span>
+                {% if user.is_authenticated %}
+                <button class="btn-add-cart"
+                        onclick="addToCart('{{ dish.name }}', '{{ dish.price_raw }}', '{{ dish.image }}', this)">
+                  + Add
+                </button>
+                {% else %}
+                <a href="{% url 'login' %}?next={% url 'landing:menu' %}" class="btn-add-cart" style="text-decoration:none;">
+                  🔐 Login
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-emoji">🔍</div>
+        <h3>No dishes found</h3>
+        <p>Try a different search term or category filter.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="menu-footer">
+    <p>© 2026 <a href="{% url 'landing:index' %}">SAMSUU CAFE</a>. All rights reserved. &nbsp;|&nbsp; Crafting extraordinary moments, one dish at a time. 🍽️</p>
+  </footer>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <span class="toast-icon" id="toastIcon"></span>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    const CART_ADD_URL = "{% url 'landing:add_to_cart' %}";
+    const CART_URL     = "{% url 'landing:cart' %}";
+    const LOGIN_URL    = "{% url 'login' %}";
+    const IS_AUTH      = {{ user.is_authenticated|yesno:"true,false" }};
+    const cartBadge    = document.getElementById('cartBadge');
+    const toast        = document.getElementById('toast');
+    const toastMsg     = document.getElementById('toastMsg');
+    const toastIcon    = document.getElementById('toastIcon');
+
+    function getCsrf() {
+      return document.querySelector('#csrfForm [name=csrfmiddlewaretoken]').value;
+    }
+
+    function showToast(icon, msg) {
+      toastIcon.textContent = icon;
+      toastMsg.textContent  = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function addToCart(name, price, image, btn) {
+      if (!IS_AUTH) { window.location = LOGIN_URL + '?next=' + window.location.pathname; return; }
+
+      const body = new URLSearchParams({ name, price, image });
+      fetch(CART_ADD_URL, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCsrf(), 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: body.toString(),
+      })
+      .then(r => r.json())
+      .then(data => {
+        if (cartBadge) cartBadge.textContent = data.count;
+        btn.textContent = '✓ Added';
+        btn.style.background = '#2D7A4F';
+        setTimeout(() => { btn.textContent = '+ Add'; btn.style.background = ''; }, 1400);
+        showToast('🛒', `${name} added to cart!`);
+      })
+      .catch(() => showToast('⚠️', 'Could not add to cart. Please try again.'));
+    }
+
+    function toggleFav(btn) {
+      const isFav = btn.classList.toggle('active');
+      btn.textContent = isFav ? '❤️' : '🤍';
+      showToast(isFav ? '❤️' : '💔', isFav ? 'Added to favourites!' : 'Removed from favourites.');
+    }
+
+    function copyCode() {
+      navigator.clipboard.writeText('LUXE20')
+        .then(() => showToast('📋', 'Code LUXE20 copied!'))
+        .catch(() => showToast('📋', 'Code: LUXE20'));
+    }
+
+    // Hamburger
+    document.getElementById('menuHamb').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('mobile-open');
+    });
+
+    // Filter tabs
+    const filterTabs = document.querySelectorAll('.filter-tab');
+    const categorySections = document.querySelectorAll('.menu-category-section');
+    const emptyState = document.getElementById('emptyState');
+    let activeFilter = 'all';
+
+    filterTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        filterTabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        activeFilter = tab.dataset.filter;
+        applyFilters();
+      });
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    searchInput.addEventListener('input', applyFilters);
+
+    const sortSelect = document.getElementById('sortSelect');
+    sortSelect.addEventListener('change', applyFilters);
+
+    function applyFilters() {
+      const query = searchInput.value.toLowerCase().trim();
+      const sort  = sortSelect.value;
+      let anyVisible = false;
+
+      categorySections.forEach(section => {
+        const catSlug  = section.dataset.category;
+        const catMatch = activeFilter === 'all' || activeFilter === catSlug;
+        if (!catMatch) { section.style.display = 'none'; return; }
+
+        const cards = Array.from(section.querySelectorAll('.menu-card'));
+        let visible = cards.filter(c => !query || (c.dataset.name||'').includes(query));
+
+        if (sort !== 'default') {
+          visible.sort((a, b) => {
+            if (sort === 'price-asc')  return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+            if (sort === 'price-desc') return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+            if (sort === 'rating')     return parseFloat(b.dataset.rating) - parseFloat(a.dataset.rating);
+            return 0;
+          });
+          const grid = section.querySelector('.menu-grid');
+          visible.forEach(c => { c.style.display = ''; grid.appendChild(c); });
+          cards.filter(c => !visible.includes(c)).forEach(c => c.style.display = 'none');
+        } else {
+          cards.forEach(c => { c.style.display = !query || (c.dataset.name||'').includes(query) ? '' : 'none'; });
+        }
+
+        section.style.display = visible.length > 0 ? '' : 'none';
+        if (visible.length > 0) anyVisible = true;
+      });
+
+      emptyState.style.display = anyVisible ? 'none' : 'block';
+    }
+
+    // Scroll reveal
+    const revealObs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+    // Navbar shadow on scroll
+    const menuNav = document.getElementById('menuNav');
+    window.addEventListener('scroll', () => {
+      menuNav.classList.toggle('scrolled', window.scrollY > 20);
+    });
+  </script>
+</body>
+</html>

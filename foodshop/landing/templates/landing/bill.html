@@ -1,0 +1,137 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order #{{ order.pk }} Bill — SAMSUU CAFE</title>
+  <link rel="stylesheet" href="{% static 'landing/css/menu.css' %}"/>
+  <link rel="stylesheet" href="{% static 'landing/css/cart.css' %}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="menu-nav scrolled" id="menuNav">
+    <div class="nav-inner">
+      <a href="{% url 'landing:index' %}" class="nav-logo">
+        <div class="logo-emoji">🍽️</div>
+        <div class="logo-text">
+          <span class="logo-name">SAMSUU CAFE</span>
+          <span class="logo-sub">Premium Cuisine</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{% url 'landing:index' %}">Home</a></li>
+        <li><a href="{% url 'landing:menu' %}">Menu</a></li>
+      </ul>
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+        <span class="nav-user">👤 {{ user.username }}</span>
+        <a href="{% url 'logout' %}" class="btn-logout">Logout</a>
+        {% endif %}
+        <a href="{% url 'landing:cart' %}" class="btn-cart">🛒 <span class="cart-badge">0</span></a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="cart-main">
+    <div class="cart-container">
+
+      <!-- Receipt card -->
+      <div class="bill-card">
+
+        <!-- Header -->
+        <div class="bill-header">
+          <div class="bill-logo">🍽️</div>
+          <div class="bill-brand">SAMSUU CAFE</div>
+          <div class="bill-tag">Premium Cuisine · Artisan Dining</div>
+          <div class="bill-confirmed">✅ Order Confirmed!</div>
+        </div>
+
+        <!-- Meta -->
+        <div class="bill-meta">
+          <div class="bill-meta-row">
+            <span>Order ID</span><span>#{{ order.pk }}</span>
+          </div>
+          <div class="bill-meta-row">
+            <span>Customer</span><span>{{ user.get_full_name|default:user.username }}</span>
+          </div>
+          <div class="bill-meta-row">
+            <span>Date &amp; Time</span><span>{{ order.created_at|date:"d M Y, H:i" }}</span>
+          </div>
+          <div class="bill-meta-row">
+            <span>Status</span>
+            <span class="bill-status bill-status-{{ order.status }}">{{ order.get_status_display }}</span>
+          </div>
+        </div>
+
+        <!-- Items table -->
+        <div class="bill-table-wrap">
+          <table class="bill-table">
+            <thead>
+              <tr>
+                <th style="text-align:left;">Item</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for item in items %}
+              <tr>
+                <td>{{ item.name }}</td>
+                <td style="text-align:center;">{{ item.quantity }}</td>
+                <td style="text-align:right;">₹{{ item.price }}</td>
+                <td style="text-align:right;">₹{{ item.subtotal }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="bill-totals">
+          <div class="bill-total-row">
+            <span>Subtotal</span><span>₹{{ order.total_price }}</span>
+          </div>
+          <div class="bill-total-row">
+            <span>Delivery</span><span class="bill-free">FREE</span>
+          </div>
+          <div class="bill-total-row bill-grand-total">
+            <span>Grand Total</span><span>₹{{ order.total_price }}</span>
+          </div>
+        </div>
+
+        <!-- WhatsApp CTA -->
+        <div class="bill-actions">
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn-whatsapp">
+            <span class="wa-icon">💬</span>
+            Send Order via WhatsApp
+          </a>
+          <p class="wa-hint">
+            Opens WhatsApp with your full order pre-filled — just hit Send to confirm with us!
+          </p>
+        </div>
+
+        <!-- Footer links -->
+        <div class="bill-footer-links">
+          <a href="{% url 'landing:menu' %}">Order More →</a>
+          <a href="{% url 'landing:index' %}">Back to Home</a>
+        </div>
+
+      </div><!-- /bill-card -->
+    </div>
+  </main>
+
+  <footer class="menu-footer">
+    <p>© 2026 <a href="{% url 'landing:index' %}">SAMSUU CAFE</a>. All rights reserved. 🍽️</p>
+  </footer>
+
+  <script>
+    // Print-friendly helper
+    function printBill() { window.print(); }
+  </script>
+</body>
+</html>

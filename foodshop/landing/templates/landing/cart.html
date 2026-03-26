@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Your Cart — SAMSUU CAFE</title>
+  <link rel="stylesheet" href="{% static 'landing/css/menu.css' %}"/>
+  <link rel="stylesheet" href="{% static 'landing/css/cart.css' %}"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>"/>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="menu-nav scrolled" id="menuNav">
+    <div class="nav-inner">
+      <a href="{% url 'landing:index' %}" class="nav-logo">
+        <div class="logo-emoji">🍽️</div>
+        <div class="logo-text">
+          <span class="logo-name">SAMSUU CAFE</span>
+          <span class="logo-sub">Premium Cuisine</span>
+        </div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="{% url 'landing:index' %}">Home</a></li>
+        <li><a href="{% url 'landing:menu' %}">Menu</a></li>
+      </ul>
+      <div class="nav-actions">
+        {% if user.is_authenticated %}
+        <span class="nav-user">👤 {{ user.username }}</span>
+        <a href="{% url 'logout' %}" class="btn-logout">Logout</a>
+        {% else %}
+        <a href="{% url 'login' %}" class="btn-cart">Login</a>
+        {% endif %}
+        <a href="{% url 'landing:cart' %}" class="btn-cart" aria-label="Cart">
+          🛒 Cart <span class="cart-badge">{{ cart_count }}</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="cart-main">
+    <div class="cart-container">
+
+      <div class="cart-header">
+        <h1 class="cart-title">🛒 Your <span>Cart</span></h1>
+        <p class="cart-sub">Review your items before placing the order</p>
+      </div>
+
+      {% if cart %}
+
+      <div class="cart-layout">
+        <!-- Items -->
+        <div class="cart-items">
+          {% for item in cart %}
+          <div class="cart-row">
+            <div class="cart-img-wrap">
+              <img src="{% static item.image %}" alt="{{ item.name }}" />
+            </div>
+            <div class="cart-info">
+              <div class="cart-name">{{ item.name }}</div>
+              <div class="cart-unit-price">₹{{ item.price }} each</div>
+            </div>
+            <div class="cart-qty-block">
+              <span class="qty-label">Qty: {{ item.qty }}</span>
+              <span class="cart-subtotal">₹{{ item.price|floatformat:0 }}×{{ item.qty }}</span>
+            </div>
+            <div class="cart-item-total">₹{% widthratio item.price 1 item.qty %}</div>
+            <form method="post" action="{% url 'landing:remove_from_cart' forloop.counter0 %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-remove" title="Remove">✕</button>
+            </form>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Summary -->
+        <div class="cart-summary">
+          <div class="summary-card">
+            <div class="summary-title">Order Summary</div>
+
+            <div class="summary-rows">
+              {% for item in cart %}
+              <div class="summary-row">
+                <span>{{ item.name }} ×{{ item.qty }}</span>
+                <span>₹{% widthratio item.price 1 item.qty %}</span>
+              </div>
+              {% endfor %}
+            </div>
+
+            <div class="summary-divider"></div>
+
+            <div class="summary-row summary-total">
+              <span>Grand Total</span>
+              <span>₹{{ total }}</span>
+            </div>
+
+            <form method="post" action="{% url 'landing:checkout' %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-place-order">
+                Place Order 🎉
+              </button>
+            </form>
+
+            <form method="post" action="{% url 'landing:clear_cart' %}" style="margin-top:.75rem;">
+              {% csrf_token %}
+              <button type="submit" class="btn-clear-cart">Clear Cart</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      {% else %}
+      <div class="cart-empty">
+        <div class="empty-emoji">🛒</div>
+        <h2>Your cart is empty</h2>
+        <p>Looks like you haven't added anything yet.</p>
+        <a href="{% url 'landing:menu' %}" class="btn-go-menu">Browse Menu →</a>
+      </div>
+      {% endif %}
+
+    </div>
+  </main>
+
+  <footer class="menu-footer">
+    <p>© 2026 <a href="{% url 'landing:index' %}">SAMSUU CAFE</a>. All rights reserved. 🍽️</p>
+  </footer>
+
+</body>
+</html>
